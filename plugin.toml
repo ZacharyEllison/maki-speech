@@ -7,4 +7,5 @@ session_read = true
 session_write = true
 agent = true
 fs_read = true
+env = true
 fs_write = true
