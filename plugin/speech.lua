@@ -4,6 +4,7 @@ local RATE = maki.uv.os_getenv("MAKI_SPEECH_RATE") or "1.3"
 local MAX_CHARS = 1200
 local enabled = true
 local seq = 0
+local gen = 0
 local player = nil
 local synth = nil
 
@@ -21,6 +22,7 @@ local function strip(text)
 end
 
 local function stop_speech()
+  gen = gen + 1
   local stopped = false
   if synth then
     maki.fn.jobstop(synth)
@@ -39,6 +41,8 @@ local function speak(text)
   seq = seq + 1
   local out = string.format("/tmp/maki-speech-%d.wav", seq % 4)
   stop_speech()
+  gen = gen + 1
+  local mine = gen
   local id, err = maki.fn.jobstart({
     SAY2, "synthesize", "--voice", VOICE, "--rate", RATE, "--output", out, text,
   }, {
@@ -46,6 +50,9 @@ local function speak(text)
     stdout = false,
     stderr = false,
     on_exit = function()
+      if mine ~= gen then
+        return
+      end
       player = maki.fn.jobstart({ "afplay", out }, { scope = "plugin", stdout = false, stderr = false })
     end,
   })
