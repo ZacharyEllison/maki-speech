@@ -83,6 +83,20 @@ maki.api.create_autocmd("TurnComplete", {
   end,
 })
 
+maki.api.create_autocmd("TurnStart", {
+  callback = function()
+    stop_speech()
+  end,
+})
+
+maki.api.create_autocmd("TurnEnd", {
+  callback = function(ev)
+    if ev.data.reason == "cancelled" then
+      stop_speech()
+    end
+  end,
+})
+
 maki.api.create_autocmd("SpeechStop", {
   callback = function()
     stop_speech()
